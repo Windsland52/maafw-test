@@ -1,0 +1,154 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@nekosu/maa-version-manager':
+        specifier: 2.0.0
+        version: 2.0.0
+      jsonc-parser:
+        specifier: 3.3.1
+        version: 3.3.1
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
+    devDependencies:
+      '@maaxyz/maa-node':
+        specifier: 6.1.0-rc.1
+        version: 6.1.0-rc.1
+
+packages:
+
+  '@maaxyz/maa-node-darwin-arm64@6.1.0-rc.1':
+    resolution: {integrity: sha512-l/kZcp+pbiuB6rzhVA70roLql7B0Zr1VDRE1JpBMoig8dupEBArVERvPOsz3Gx7rROMoKByIvAmB2It32ajWNg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@maaxyz/maa-node-darwin-x64@6.1.0-rc.1':
+    resolution: {integrity: sha512-N2wcGoI4a9k5UxkkF8n8ZYHfE9fUg6Up6w0tHt9rg/UBFEzkdk9QbC4p4IoDBOaOENZZtIwbxPjWi7kRywb/GA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@maaxyz/maa-node-linux-arm64@6.1.0-rc.1':
+    resolution: {integrity: sha512-MxApihGUYNC3mDttNwCfCNrawLnWIeJdVQsAB7v84bcrER6d8Jk2zN6iYD2LXqqZ6Ad0u53Db3m47WT1RSNXAA==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@maaxyz/maa-node-linux-x64@6.1.0-rc.1':
+    resolution: {integrity: sha512-HEOk287S1RI+3IODpCMR7+mrPJlPk/PnAYjPKuH6zN25/WH57XxjbPngcnqp3akINVTKsIUeeTHTPKSeRH4RcA==}
+    cpu: [x64]
+    os: [linux]
+
+  '@maaxyz/maa-node-win32-arm64@6.1.0-rc.1':
+    resolution: {integrity: sha512-G5rDfLBRjo/ggu2i0hvPYtgOkugj4Qhfyn+xPVbDyr4t8jba1opKhpE2yQdIdlhtzzOELx///JIYCRUKVbh6ng==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@maaxyz/maa-node-win32-x64@6.1.0-rc.1':
+    resolution: {integrity: sha512-TmUlmb435wdPB1fkjQYQADOscmi3XuB3vJTFpMWNFgmPL7UGifgDuiwdMrEc1laQ+3SriiBVv1LrExlUVK5HdA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@maaxyz/maa-node@6.1.0-rc.1':
+    resolution: {integrity: sha512-upCAGt+fnTBpOdOZJCsXb5mUmdfuKWQG4a2zWE+DJhSTCudEM+ugFJf5nyHAaaWF/mj4729ktws+BLTM/gBcFQ==}
+    engines: {node: '>= 20.0.0'}
+
+  '@nekosu/maa-version-manager@2.0.0':
+    resolution: {integrity: sha512-GBU57ZbXJoAp77dbRQ4ACOIq9vuaXq5ImhkCBnXWqDJRVZJFmwGJUdJk6P0pjRhwmP7iWaUJiYBp2SSdm8OhbQ==}
+
+  graceful-fs@4.2.12:
+    resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
+
+  jsonc-parser@3.3.1:
+    resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
+
+  proper-lockfile@4.1.2:
+    resolution: {integrity: sha512-TjNPblN4BwAWMXU8s9AEz4JmQxnD1NNL7bNOY/AKUzyamc379FWASUhc/K1pL2noVb+XmZKLL68cjzLsiOAMaA==}
+
+  retry@0.12.0:
+    resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
+    engines: {node: '>= 4'}
+
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
+    engines: {node: '>=10'}
+    hasBin: true
+
+  signal-exit@3.0.7:
+    resolution: {integrity: sha512-wnD2ZE+l+SPC/uoS0vXeE9L1+0wuaMqKlfz9AMUo38JsyLSBWSFcHR1Rri62LZc12vLr1gb3jl7iwQhgwpAbGQ==}
+
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
+    engines: {node: '>=22'}
+
+  undici@7.30.5:
+    resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
+    engines: {node: '>=20.18.1'}
+
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
+snapshots:
+
+  '@maaxyz/maa-node-darwin-arm64@6.1.0-rc.1':
+    optional: true
+
+  '@maaxyz/maa-node-darwin-x64@6.1.0-rc.1':
+    optional: true
+
+  '@maaxyz/maa-node-linux-arm64@6.1.0-rc.1':
+    optional: true
+
+  '@maaxyz/maa-node-linux-x64@6.1.0-rc.1':
+    optional: true
+
+  '@maaxyz/maa-node-win32-arm64@6.1.0-rc.1':
+    optional: true
+
+  '@maaxyz/maa-node-win32-x64@6.1.0-rc.1':
+    optional: true
+
+  '@maaxyz/maa-node@6.1.0-rc.1':
+    optionalDependencies:
+      '@maaxyz/maa-node-darwin-arm64': 6.1.0-rc.1
+      '@maaxyz/maa-node-darwin-x64': 6.1.0-rc.1
+      '@maaxyz/maa-node-linux-arm64': 6.1.0-rc.1
+      '@maaxyz/maa-node-linux-x64': 6.1.0-rc.1
+      '@maaxyz/maa-node-win32-arm64': 6.1.0-rc.1
+      '@maaxyz/maa-node-win32-x64': 6.1.0-rc.1
+
+  '@nekosu/maa-version-manager@2.0.0':
+    dependencies:
+      proper-lockfile: 4.1.2
+      semver: 7.8.6
+      tar: 8.2.3
+      undici: 7.30.5
+
+  graceful-fs@4.2.12: {}
+
+  jsonc-parser@3.3.1: {}
+
+  proper-lockfile@4.1.2:
+    dependencies:
+      graceful-fs: 4.2.12
+      retry: 0.12.0
+      signal-exit: 3.0.7
+
+  retry@0.12.0: {}
+
+  semver@7.8.6: {}
+
+  signal-exit@3.0.7: {}
+
+  tar@8.2.3: {}
+
+  undici@7.30.5: {}
+
+  yaml@2.9.1: {}

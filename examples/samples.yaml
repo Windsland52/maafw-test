@@ -1,0 +1,20 @@
+schema: maa-samples/1
+frames:
+  bar: { title: 底栏收起, file: frames/bar.png }
+  products: { title: 底栏展开, file: frames/products.png }
+  inside: { title: 生产总览, file: frames/inside.png }
+checks:
+  open-production:
+    node: EnterProduct
+    expect:
+      bar: { hit: false }
+      products:
+        hit: true
+        text: 生产
+        box: [300, 660, 75, 45]
+        action: { click: [290, 600, 95, 80] }
+  open-company:
+    node: ExpandProduct
+    expect:
+      bar: { hit: true, text: 魔精公司, action: { click: [0, 600, 118, 74] } }
+      products: { hit: true, text: 魔精公司 }

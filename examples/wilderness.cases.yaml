@@ -1,0 +1,30 @@
+schema: maa-scenarios/1
+cases:
+  wilderness.product.entry:
+    start: bar
+    clicks:
+      - {from: bar, area: [0, 600, 118, 74], to: products}
+      - {from: products, area: [290, 600, 95, 80], to: inside}
+    stopAfter: [EnterProduct]
+    expect:
+      nodes: [ExpandProduct, EnterProduct]
+      transitions:
+        - { from: WildernessProductTask, frame: bar, to: ExpandProduct, list: next, first: true }
+        - { from: WildernessProductTask, frame: products, to: EnterProduct, list: next, first: true }
+      inputs: [click, click]
+      clicks: 2
+      final: inside
+
+  wilderness.product.expanded:
+    start: products
+    clicks:
+      - {from: products, area: [290, 600, 95, 80], to: inside}
+    stopAfter: [EnterProduct]
+    expect:
+      nodes: [EnterProduct]
+      transitions:
+        - { from: WildernessProductTask, frame: products, to: EnterProduct, list: next, first: true }
+      inputs: [click]
+      never: [ExpandProduct]
+      clicks: 1
+      final: inside

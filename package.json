@@ -1,0 +1,66 @@
+{
+  "name": "@windsland52/maafw-test",
+  "version": "0.1.0-alpha.1",
+  "description": "Offline MaaFramework recognition, candidate checks and scenario tests",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "maafw-test": "src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./scenario": "./src/scenario/index.mjs",
+    "./samples": "./src/samples/index.mjs",
+    "./execution": "./src/execution/index.mjs",
+    "./native": "./src/runtime/native.mjs",
+    "./frames": {
+      "types": "./packages/frames/types/index.d.mts",
+      "default": "./packages/frames/src/index.mjs"
+    },
+    "./frames/bench": {
+      "types": "./packages/frames/types/bench.d.mts",
+      "default": "./packages/frames/src/bench.mjs"
+    },
+    "./frames/http": {
+      "types": "./packages/frames/types/http.d.mts",
+      "default": "./packages/frames/src/http.mjs"
+    },
+    "./frames/remote": {
+      "types": "./packages/frames/types/remote.d.mts",
+      "default": "./packages/frames/src/remote.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "docs/design.md",
+    "packages/frames/README.md",
+    "packages/frames/src",
+    "packages/frames/types"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "maafw-test": "node src/cli.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:smoke": "node test/smoke-consumer.mjs",
+    "test:bench": "node test/bench-frames.mjs"
+  },
+  "devDependencies": {
+    "@maaxyz/maa-node": "6.1.0-rc.1"
+  },
+  "peerDependencies": {
+    "@maaxyz/maa-node": "^6.1.0-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@maaxyz/maa-node": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@nekosu/maa-version-manager": "2.0.0",
+    "jsonc-parser": "3.3.1",
+    "yaml": "^2.9.1"
+  }
+}

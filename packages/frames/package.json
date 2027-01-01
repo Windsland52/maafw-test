@@ -1,0 +1,34 @@
+{
+  "name": "@windsland52/maafw-frames",
+  "version": "0.1.0-alpha.1",
+  "description": "离线画面控制器，按实际输入位置切屏并记录操作。",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.mts",
+      "default": "./src/index.mjs"
+    },
+    "./bench": {
+      "types": "./types/bench.d.mts",
+      "default": "./src/bench.mjs"
+    },
+    "./http": {
+      "types": "./types/http.d.mts",
+      "default": "./src/http.mjs"
+    },
+    "./remote": {
+      "types": "./types/remote.d.mts",
+      "default": "./src/remote.mjs"
+    }
+  },
+  "types": "./types/index.d.mts",
+  "files": [
+    "src",
+    "types"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  }
+}
