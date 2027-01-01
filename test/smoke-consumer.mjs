@@ -102,6 +102,7 @@ async function main() {
   const script = join(consumer, 'execute.mjs');
   writeFileSync(script, `
     import assert from 'node:assert/strict';
+    import { prepareRuntime } from '@windsland52/maafw-test';
     import { parseCases, compareScenarios } from '@windsland52/maafw-test/scenario';
     import { parseSamples } from '@windsland52/maafw-test/samples';
     import { executePipeline } from '@windsland52/maafw-test/execution';
@@ -115,10 +116,11 @@ async function main() {
       }
     }
     for (const fn of [parseCases, compareScenarios, parseSamples, runControllerTask]) assert.equal(typeof fn, 'function');
+    const runtime = await prepareRuntime({ version: process.argv[4], cache: process.argv[5], offline: true });
     const service = await serveFrames([{ name: 'light', path: process.argv[3] }]);
     try {
       const result = await executePipeline({
-        entry: 'Entry', bundles: [process.argv[2]], device: { url: service.url, token: service.token },
+        entry: 'Entry', bundles: [process.argv[2]], device: { url: service.url, token: service.token }, runtime,
       });
       assert.equal(result.engineOk, true);
       assert.equal(service.frames.ops().some(op => op.op === 'screencap'), true);
@@ -127,7 +129,7 @@ async function main() {
       await service.close();
     }
   `);
-  run(process.execPath, [script, bundle, join(frames, 'light.png')], { cwd: consumer });
+  run(process.execPath, [script, bundle, join(frames, 'light.png'), installedRuntime.version, runtimeCache], { cwd: consumer });
 
   const check = cliRun('check', '--offline', '--bundle', bundle, '--samples', samples);
   if (check.status !== 0) throw new Error('check failed: ' + check.stderr + check.stdout);

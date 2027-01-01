@@ -72,7 +72,9 @@ npm 目前没有给尚不存在的包预配置 trusted publisher 的入口，两
    git push origin master v<version>
    ```
 
-   已推送的 tag 不移动、不重建；发布失败时先修复，再发新的版本。
+   只有发布成功（至少一个包已发布到 npm，或 GitHub Release 已创建）后，tag 才不可变。如果整个
+   run 在发布前失败（例如 `pack` 失败，`publish` 和 `release` 都没有执行），可以修复后删除并
+   重建同一个 tag；一旦有包发布成功，就不再移动 tag，修复后发新版本。
 
 ## workflow 做什么
 
