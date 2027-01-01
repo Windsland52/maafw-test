@@ -2,8 +2,14 @@
   "name": "@windsland52/maafw-test",
   "version": "0.1.0-alpha.1",
   "description": "Offline MaaFramework recognition, candidate checks and scenario tests",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Windsland52/maafw-test.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "maafw-test": "src/cli.mjs"
@@ -33,6 +39,7 @@
   },
   "files": [
     "src",
+    "CHANGELOG.md",
     "docs/design.md",
     "packages/frames/README.md",
     "packages/frames/src",
@@ -45,6 +52,8 @@
     "maafw-test": "node src/cli.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "test:smoke": "node test/smoke-consumer.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "release:check": "pnpm run check:release && pnpm test && pnpm run test:smoke",
     "test:bench": "node test/bench-frames.mjs"
   },
   "devDependencies": {

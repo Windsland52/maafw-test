@@ -2,8 +2,15 @@
   "name": "@windsland52/maafw-frames",
   "version": "0.1.0-alpha.1",
   "description": "离线画面控制器，按实际输入位置切屏并记录操作。",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Windsland52/maafw-test.git",
+    "directory": "packages/frames"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "exports": {
     ".": {

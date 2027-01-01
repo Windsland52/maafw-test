@@ -2,7 +2,7 @@
 
 给 AI 调试 Pipeline 和项目回归用的离线命令。输入是已选好的 MaaFW 资源目录、PNG 和可选的场景用例。无需业务计划、真实设备、项目 Agent 或编辑器。只加载可信的本地资源。
 
-[项目设计与待办](docs/design.md) · [离线画面设备](packages/frames/README.md)
+[项目设计与待办](docs/design.md) · [离线画面设备](packages/frames/README.md) · [发布流程](RELEASING.md)
 
 ## 快速试用
 
@@ -15,7 +15,7 @@ node src/cli.mjs scan --bundle ../M9A/resource/base --images examples/frames --o
 node src/cli.mjs run --bundle ../M9A/resource/base --images examples/frames --entry WildernessProductTask --cases examples/wilderness.cases.yaml --offline
 ```
 
-本地安装时，在本仓库运行 `npm pack`，在使用方执行 `npm install -D <生成的 .tgz 路径>`，改用 `npx maafw-test`。开发版未发布。包内不含示例、截图和测试报告。
+安装后使用 `npx maafw-test`。已发布版本可执行 `npm install -D @windsland52/maafw-test`；尚未发布或需要验证本地改动时，在本仓库运行 `npm pack`，在使用方执行 `npm install -D <生成的 .tgz 路径>`。包内不含示例、截图和测试报告。
 
 ## 用图例批量回归
 
@@ -168,7 +168,7 @@ if (diff.changed) {
 - `@windsland52/maafw-test/scenario` 提供 `parseCases`、`runScenario`、`evaluateScenario` 和纯函数 `compareScenarios`。库调用可传入 `runtime`。未指定时，设置了 `MAAFW_VERSION` 就使用对应的缓存，否则优先用可解析的 `@maaxyz/maa-node`。没有绑定时请先运行 `npx maafw-test setup` 准备默认版本。库调用不会自动下载。
 - `runScenario` 的 `agents` 可传 `readInterfaceAgents(interfaceFile, { maaVersion, clientVersion }).agents` 或同形状配置，用来启动并连接项目 AgentServer（见下节）。导出的 `buildAgentEnv` 生成注入的 PI 环境变量。
 - `@windsland52/maafw-test/samples` 提供 `readSamples(file)`、`runSamples({ samples, bundles, runtime })` 和 `compareSamples(before, after, { nodes, manifest })`；传 `manifest: readSamples(file)` 可按完整登记区分改绑与删除。`readSamples(file, { nodes })` 或 `{ frames }` 只解析选中的图片。
-- `@windsland52/maafw-test/frames` 提供 `createFrameDevice`。只需要画面切换或 Bench 适配器时，运行 `npm pack ./packages/frames`，即可单独安装[无依赖的 maafw-frames](packages/frames/README.md)。
+- `@windsland52/maafw-test/frames` 提供 `createFrameDevice`。只需要画面切换或 Bench 适配器时，可安装[无依赖的 maafw-frames](packages/frames/README.md)；尚未发布或验证本地改动时，运行 `npm pack ./packages/frames`。
 - 用 Node.js 24 执行 `pnpm run test:bench ../MaaFrameworkBench` 可选测本地和 HTTP 设备兼容性。仅对可信的 Bench 检出运行。
 
 ### 只执行 Pipeline，交给调用方判定

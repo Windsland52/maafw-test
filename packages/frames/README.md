@@ -1,6 +1,6 @@
 # maafw-frames
 
-这个本地 npm 包只依赖 Node.js。每次调用 `createFrameDevice` 都从第一张图开始。连续截屏会返回同一张图，只有调用 `point(x, y)` 才可能切屏。
+这个 npm 包只依赖 Node.js。安装后即可导入下列入口；未发布或需要验证本地改动时，可在本仓库对 `packages/frames` 执行 `npm pack` 后安装生成的 tarball。每次调用 `createFrameDevice` 都从第一张图开始。连续截屏会返回同一张图，只有调用 `point(x, y)` 才可能切屏。
 
 ```js
 import { createFrameDevice } from '@windsland52/maafw-frames';
