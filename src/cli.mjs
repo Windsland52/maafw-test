@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { exitCode, summarize } from './shared/outcome.mjs';
 import { loadReport } from './comparison/report.mjs';
-import { collectFrames, compareSamples, compareScenarios, draftCases, parseCases, prepareRuntime, readInterfaceAgents, readSamples, recommendedVersion, runSamples, runScenario, scenarioFrames, scanFrames } from './index.mjs';
+import { collectFrames, compareSamples, compareScenarios, draftCases, parseCases, prepareRuntime, readInterfaceAgents, readSamples, runSamples, runScenario, scenarioFrames, scanFrames } from './index.mjs';
 
 const clientVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
@@ -20,7 +20,7 @@ const help = [
   '--interface 读取 interface.json 的 agent 声明并启动 AgentServer，供场景执行 Custom 动作和识别。',
   '--case 可重复指定。compare 只读两份已有报告，不加载 MaaFW；0 无差异，1 有差异，2 输入无效。',
   'run --baseline 在结果中附带 comparison；退出码仍只由本次场景结果决定。',
-  '--maa-version auto（' + recommendedVersion + '）、确切版本或 latest，默认读取 MAAFW_VERSION。',
+  '--maa-version auto（默认，在线用 latest、离线用最新缓存）、确切版本或 latest，默认读取 MAAFW_VERSION。',
   '--registry npm|cnpm  --cache 版本缓存目录  --offline 仅使用缓存  --json  --timeout-ms 每批或每例超时',
   '--allow-missing-resources 明确允许识别依赖缺失（模板、OCR 或模型），否则报告无法测试并返回 2。',
 ].join('\n');

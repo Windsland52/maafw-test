@@ -62,7 +62,7 @@ async function main() {
     }
   }
   const cli = join(installed, pkg.bin['maafw-test']);
-  const { recommendedVersion } = await import(pathToFileURL(join(installed, pkg.exports['.'])).href);
+  const runtimeCache = join(work, 'runtime');
 
   // A bundle with no OCR/template assets: the smoke test must not need the
   // optional peer binding, only the runtime fetched by setup.
@@ -86,7 +86,7 @@ async function main() {
     start: 'light', stopAfter: ['Finish'], expect: { final: 'light', nodes: ['Entry', 'Finish'], inputs: [], clicks: 0 } } } }));
 
   const cliRun = (...args) => {
-    const result = spawnSync(process.execPath, [cli, ...args, '--json'], {
+    const result = spawnSync(process.execPath, [cli, ...args, '--json', '--cache', runtimeCache], {
       cwd: consumer, encoding: 'utf8', timeout: 600000, windowsHide: true,
     });
     if (result.error) throw result.error;
@@ -96,7 +96,7 @@ async function main() {
   const setup = cliRun('setup');
   if (setup.status !== 0) throw new Error('setup failed: ' + setup.stderr + setup.stdout);
   const installedRuntime = JSON.parse(setup.stdout);
-  assert.equal(installedRuntime.version, recommendedVersion);
+  assert.match(installedRuntime.version, /^6\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
 
   // Exercise the same public package exports a downstream runner imports.
   const script = join(consumer, 'execute.mjs');
@@ -131,13 +131,16 @@ async function main() {
 
   const check = cliRun('check', '--offline', '--bundle', bundle, '--samples', samples);
   if (check.status !== 0) throw new Error('check failed: ' + check.stderr + check.stdout);
-  assert.equal(JSON.parse(check.stdout).passed, true);
+  const checkReport = JSON.parse(check.stdout);
+  assert.equal(checkReport.passed, true);
+  assert.equal(checkReport.framework, 'v' + installedRuntime.version);
 
   const replay = cliRun('run', '--offline', '--bundle', bundle, '--samples', samples,
     '--entry', 'Entry', '--cases', cases);
   if (replay.status !== 0) throw new Error('run failed: ' + replay.stderr + replay.stdout);
   const replayReport = JSON.parse(replay.stdout);
   assert.equal(replayReport.passed, true);
+  assert.equal(replayReport.version, installedRuntime.version);
   const { compareScenarios } = await import(pathToFileURL(join(installed, pkg.exports['./scenario'])).href);
   const diff = compareScenarios(replayReport, replayReport);
   assert.equal(diff.schema, 'maa-scenario-diff/2');

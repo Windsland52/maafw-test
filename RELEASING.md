@@ -13,8 +13,9 @@ npm 目前没有给尚不存在的包预配置 trusted publisher 的入口，两
 
 1. 在干净的发布提交上执行 `pnpm install --frozen-lockfile`、`pnpm release:check`。
 2. 本地 `npm login` 后，把两个 `package.json` 临时改成 `0.0.0-bootstrap.1`，分别执行
-   `npm publish --access public --tag bootstrap`，再还原改动。占位版本只会挂在 `bootstrap`
-   dist-tag 下，不会成为 `latest` 或 `next`。
+   `npm publish --access public --tag bootstrap`，再还原改动。占位版本会挂在 `bootstrap`
+   dist-tag 下；作为包的第一个真实版本，npm 也会把 `latest` 指向它。正式版本发布前默认安装
+   拿到的是占位包；预发布版本只更新 `next`，要等稳定版本发布才会覆盖 `latest`。
 3. 在 npmjs.com 的两个包页面进入 **Settings → Trusted publishing**，为每个包各添加一条
    GitHub Actions 配置：
    - Organization or user：`Windsland52`
@@ -38,10 +39,21 @@ npm 目前没有给尚不存在的包预配置 trusted publisher 的入口，两
 `npm publish --access public --tag next`）。这样首个版本没有 CI provenance；等下个版本要发时
 再按上面的界面配置 trusted publisher，并在 2 天内由 CI 完成一次实际发布。
 
+## 维护 CHANGELOG
+
+- CHANGELOG 记录的是相对上一个已发布版本的差异，不记录开发过程中的返工或中间状态。
+- **首次发布还没有上一个版本**：本轮全部内容都属于即将发布的第一个版本段。不要虚构上一版本，
+  也不要把同一轮开发拆成“旧版本”和 `[Unreleased]`。
+- 已有发布版本后，后续改动先写入 `## [Unreleased]`，按 `Added`、`Changed`、`Fixed` 等归类；
+  准备发版时再整理成新的 `## [<version>] - <日期>` 段。
+- 版本段在真正发版后才冻结。后续改动写进 `[Unreleased]`，不能回填到已发布版本段。
+- 已发布版本不能不带日期，历史版本段不要重写；需要更正时发新版本。
+
 ## 发版步骤
 
-1. 两个 `package.json` 使用同一个版本号（例如 `0.1.0-alpha.1`），在 `CHANGELOG.md` 写一个非空的
-   `## [<version>] - <日期>` 段，并更新 `[Unreleased]`。
+1. 整理出非空的 `## [<version>] - <日期>` 版本段，并确认两个 `package.json` 使用同一个版本号
+   （例如 `0.1.0-alpha.1`）。首次发布没有上一个版本，全部内容只写这一个版本段；已有发布版本
+   时，再把 `[Unreleased]` 中属于本次发布的条目提炼成新版本段。
 2. 本地确认：
 
    ```sh

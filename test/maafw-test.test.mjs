@@ -7,8 +7,10 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
-import { collectFrames, draftCases, parseCases, prepareRuntime, recommendedVersion } from '@windsland52/maafw-test';
+import { collectFrames, draftCases, parseCases, prepareRuntime } from '@windsland52/maafw-test';
 import { competitions, scanTargets } from '../src/recognition/candidates.mjs';
+import { compareVersions } from '../src/runtime/versions.mjs';
+import { installedMaaVersion } from './runtime-version.mjs';
 
 function scratch(t) {
   const dir = mkdtempSync(join(tmpdir(), 'maa-offline-test-'));
@@ -73,9 +75,30 @@ test('a version cannot escape the cache, select latest offline or fall back when
   }
 });
 
+test('version ordering follows SemVer precedence, including prereleases', () => {
+  const versions = ['6.0.0', '6.1.0-rc.1', '6.1.0-rc.2', '6.1.0-rc.10', '6.1.0', '6.1.1', '6.2.0-rc.1', '6.10.0'];
+  assert.deepEqual([...versions].sort(compareVersions), versions);
+});
+
+test('auto offline selects the newest cached MaaFW 6.x and never silently uses a cached 5.x', async t => {
+  const fakeBinding = version => () => 'module.exports = { Global: { version: "v' + version + '" } };';
+  const cache = scratch(t);
+  runtimeFixture(t, '6.0.0', fakeBinding('6.0.0'), cache);
+  runtimeFixture(t, '6.1.0-rc.2', fakeBinding('6.1.0-rc.2'), cache);
+  runtimeFixture(t, '6.10.0', fakeBinding('6.10.0'), cache);
+  runtimeFixture(t, '5.16.1', fakeBinding('5.16.1'), cache);
+  const selected = await prepareRuntime({ cache, offline: true });
+  assert.equal(selected.version, '6.10.0');
+  assert.equal(selected.main, join(cache, 'install', '6.10.0', 'node_modules/@maaxyz/maa-node/dist/index-client.js'));
+
+  const legacyCache = scratch(t);
+  runtimeFixture(t, '5.16.1', fakeBinding('5.16.1'), legacyCache);
+  await assert.rejects(prepareRuntime({ cache: legacyCache, offline: true }), /MaaFW 6\.x 缓存/);
+});
+
 test('standalone CLI scans, drafts and catches priority regressions without a Stateplan or a network', t => {
   const dir = scratch(t);
-  const version = recommendedVersion;
+  const version = installedMaaVersion;
   const install = join(dir, 'install', version);
   const main = 'maa-node', binary = main + '-' + process.platform + '-' + process.arch;
   const folder = name => join(install, 'node_modules/@maaxyz', name);
@@ -155,8 +178,8 @@ test('standalone CLI scans, drafts and catches priority regressions without a St
   }
 });
 
-function runtimeFixture(t, version, client) {
-  const dir = scratch(t);
+function runtimeFixture(t, version, client, cache = scratch(t)) {
+  const dir = cache;
   const install = join(dir, 'install', version);
   const binary = 'maa-node-' + process.platform + '-' + process.arch;
   const folder = name => join(install, 'node_modules/@maaxyz', name);
@@ -171,7 +194,7 @@ function runtimeFixture(t, version, client) {
 }
 
 test('setup is not green when the cached native binding cannot be loaded', async t => {
-  const version = recommendedVersion;
+  const version = installedMaaVersion;
   const binding = createRequire(import.meta.url).resolve('@maaxyz/maa-node');
   const good = runtimeFixture(t, version, () => 'module.exports = require(' + JSON.stringify(binding) + ')');
   assert.deepEqual(await prepareRuntime({ cache: good.dir, version, offline: true }), { version, main: good.main });
@@ -199,7 +222,7 @@ test('setup is not green when the cached native binding cannot be loaded', async
 });
 
 test('CLI reports a check rebound to an unselected node as binding, not removed', t => {
-  const version = recommendedVersion;
+  const version = installedMaaVersion;
   const binding = createRequire(import.meta.url).resolve('@maaxyz/maa-node');
   const runtime = runtimeFixture(t, version, () => 'module.exports = require(' + JSON.stringify(binding) + ')');
   const dir = scratch(t);

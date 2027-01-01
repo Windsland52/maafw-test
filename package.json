@@ -40,7 +40,8 @@
   "files": [
     "src",
     "CHANGELOG.md",
-    "docs/design.md",
+    "docs",
+    "RELEASING.md",
     "packages/frames/README.md",
     "packages/frames/src",
     "packages/frames/types"
@@ -57,7 +58,7 @@
     "test:bench": "node test/bench-frames.mjs"
   },
   "devDependencies": {
-    "@maaxyz/maa-node": "6.1.0-rc.1"
+    "@maaxyz/maa-node": "^6.1.0-rc.1"
   },
   "peerDependencies": {
     "@maaxyz/maa-node": "^6.1.0-rc.1"

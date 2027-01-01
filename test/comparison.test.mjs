@@ -25,7 +25,7 @@ function make(overrides = {}) {
   const base = {
     schema: 'maa-scenario-result/1',
     entry: 'Entry',
-    framework: 'v6.1.0-rc.1',
+    framework: 'v6.0.0',
     resourceHash: 'res-1',
     engineOk: true,
     rawStatus: 3000,
@@ -61,7 +61,7 @@ const failedPatch = () => ({
 });
 
 const collection = (entries, scope) => ({
-  schema: 'maa-scenario-run/1', version: '6.1.0-rc.1', ...(scope && { scope }),
+  schema: 'maa-scenario-run/1', version: '6.0.0', ...(scope && { scope }),
   passed: entries.every(([, r]) => r.status === 'passed'),
   results: entries.map(([id, result]) => ({ ...result, id })),
 });
@@ -192,7 +192,7 @@ test('screenshots, expectation and test input changes become structured caveats 
   assert.deepEqual(entry.caveats.find(c => c.code === 'entry'), { code: 'entry', before: 'Entry', after: 'OtherEntry' });
   const framework = only(compareScenarios(make(), make({ framework: 'v6.2.0', ...failedPatch() })));
   assert.equal(framework.verdict, 'inconclusive');
-  assert.deepEqual(framework.caveats.find(c => c.code === 'framework'), { code: 'framework', before: 'v6.1.0-rc.1', after: 'v6.2.0' });
+  assert.deepEqual(framework.caveats.find(c => c.code === 'framework'), { code: 'framework', before: 'v6.0.0', after: 'v6.2.0' });
   const resource = compareScenarios(make(), make({ resourceHash: 'res-2', ...failedPatch() }));
   assert.equal(only(resource).verdict, 'regression');
   assert.equal(resource.environment.resource.changed, true);

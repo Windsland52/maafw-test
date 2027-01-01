@@ -12,4 +12,4 @@
 - 基于真实 MaaFW Tasker 的离线场景回放（`run`），支持输入、流转、识别检查、子任务断言及项目 AgentServer 的 Custom 节点。
 - 可单独安装的 `@windsland52/maafw-frames` 设备包，以及供宿主与远程执行进程使用的 HTTP 设备。
 - 图例报告与场景报告的基线比较，包含 `run --baseline`、`compare` 和纯函数 `compareScenarios`。
-- 发布校验、可信发布工作流与打包后的独立消费方冒烟测试。
+- 运行库自动选择：`auto` 联网时跟随 npm 的 `latest`，离线时使用最新缓存；需要可复现时显式指定版本。

@@ -5,8 +5,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
-import { readInterfaceAgents, recommendedVersion } from '@windsland52/maafw-test';
+import { readInterfaceAgents } from '@windsland52/maafw-test';
 import { runScenario } from '@windsland52/maafw-test/scenario';
+import { installedMaaVersion } from './runtime-version.mjs';
 
 const packageFile = fileURLToPath(new URL('../package.json', import.meta.url));
 
@@ -44,7 +45,7 @@ test('interface agents resolve relative paths, JSON comments and PI environment'
     '  ]',
     '}',
   ].join('\n'));
-  const parsed = readInterfaceAgents(file, { maaVersion: recommendedVersion, clientVersion: '0.1.0' });
+  const parsed = readInterfaceAgents(file, { maaVersion: installedMaaVersion, clientVersion: '0.1.0' });
   assert.equal(parsed.root, dir);
   assert.equal(parsed.version, 'v1.2.3');
   assert.equal(parsed.agents.length, 2);
@@ -53,7 +54,7 @@ test('interface agents resolve relative paths, JSON comments and PI environment'
   assert.equal(parsed.agents[0].cwd, dir);
   assert.equal(parsed.agents[1].childExec, join(dir, 'agent', 'go-service'));
   assert.equal(parsed.agents[1].identifier, 'svc');
-  assert.equal(parsed.agents[0].env.PI_CLIENT_MAAFW_VERSION, recommendedVersion);
+  assert.equal(parsed.agents[0].env.PI_CLIENT_MAAFW_VERSION, installedMaaVersion);
   assert.equal(parsed.agents[0].env.PI_CLIENT_VERSION, '0.1.0');
   assert.equal(parsed.agents[0].env.PI_VERSION, 'v1.2.3');
   assert.equal(parsed.agents[0].env.PI_INTERFACE_VERSION, 'v2.5.0');

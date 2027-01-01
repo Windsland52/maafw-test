@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
-import { recommendedVersion } from '@windsland52/maafw-test';
+import { installedMaaVersion } from './runtime-version.mjs';
 
 function png(pixel) {
   const uint = n => { const bytes = Buffer.alloc(4); bytes.writeUInt32BE(n); return bytes; };
@@ -27,7 +27,7 @@ const WHITE = [255, 255, 255];
 function cliFixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'maafw-test compare cli '));
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 4 }));
-  const version = recommendedVersion;
+  const version = installedMaaVersion;
   const cache = join(dir, 'cache');
   const install = join(cache, 'install', version);
   const binary = 'maa-node-' + process.platform + '-' + process.arch;

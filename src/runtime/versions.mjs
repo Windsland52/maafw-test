@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { MaaVersionManager } from '@nekosu/maa-version-manager';
 
-// Keep the default runtime in sync with the binding exercised in CI.
-export const recommendedVersion = '6.1.0-rc.1';
+const SUPPORTED_MAJOR = 6;
+const EXACT_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 
 export function runtimeRoot() {
   const base = process.platform === 'win32' ? process.env.LOCALAPPDATA : process.env.XDG_CACHE_HOME;
@@ -14,8 +14,76 @@ export function runtimeRoot() {
 
 export function exactVersion(version) {
   // The manager uses the requested version as a directory name. Never accept paths or ranges.
-  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(version)) {
-    throw Error('需要明确的 MaaFW 版本号，例如 ' + recommendedVersion);
+  if (typeof version !== 'string' || !EXACT_VERSION_PATTERN.test(version)) {
+    throw Error('需要明确的 MaaFW 版本号，例如 6.0.0');
+  }
+  return version;
+}
+
+function versionParts(version) {
+  const separator = version.indexOf('-');
+  const core = separator === -1 ? version : version.slice(0, separator);
+  const prerelease = separator === -1 ? [] : version.slice(separator + 1).split('.');
+  return { core: core.split('.').map(Number), prerelease };
+}
+
+/** SemVer precedence without build metadata (MaaFW releases do not use it). */
+export function compareVersions(a, b) {
+  exactVersion(a);
+  exactVersion(b);
+  const left = versionParts(a);
+  const right = versionParts(b);
+  for (let index = 0; index < 3; index++) {
+    if (left.core[index] !== right.core[index]) return left.core[index] - right.core[index];
+  }
+  if (left.prerelease.length === 0 && right.prerelease.length === 0) return 0;
+  if (left.prerelease.length === 0) return 1;
+  if (right.prerelease.length === 0) return -1;
+  const length = Math.max(left.prerelease.length, right.prerelease.length);
+  for (let index = 0; index < length; index++) {
+    if (index >= left.prerelease.length) return -1;
+    if (index >= right.prerelease.length) return 1;
+    const l = left.prerelease[index];
+    const r = right.prerelease[index];
+    const lNumeric = /^\d+$/.test(l);
+    const rNumeric = /^\d+$/.test(r);
+    if (lNumeric && rNumeric) {
+      const ln = l.replace(/^0+(?=\d)/, '');
+      const rn = r.replace(/^0+(?=\d)/, '');
+      if (ln.length !== rn.length) return ln.length - rn.length;
+      if (ln !== rn) return ln < rn ? -1 : 1;
+    } else if (lNumeric) {
+      return -1;
+    } else if (rNumeric) {
+      return 1;
+    } else if (l !== r) {
+      return l < r ? -1 : 1;
+    }
+  }
+  return 0;
+}
+
+function cachedVersions(cache) {
+  let entries;
+  try {
+    entries = readdirSync(join(cache, 'install'), { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+  return entries
+    .filter(entry => entry.isDirectory() && entry.name.startsWith(SUPPORTED_MAJOR + '.') &&
+      EXACT_VERSION_PATTERN.test(entry.name))
+    .map(entry => entry.name)
+    .sort((a, b) => compareVersions(b, a));
+}
+
+async function latestVersion(manager) {
+  const version = (await manager.fetchLatest())?.version;
+  if (!version) throw Error('查询 MaaFW 最新版本失败');
+  exactVersion(version);
+  if (!version.startsWith(SUPPORTED_MAJOR + '.')) {
+    throw Error('MaaFW 最新版本 ' + version + ' 不在当前支持的 6.x 范围内；请用 --maa-version 指定 6.x 版本');
   }
   return version;
 }
@@ -80,12 +148,22 @@ export async function prepareRuntime({
 } = {}) {
   if (!['npm', 'cnpm'].includes(registry)) throw Error('registry 仅支持 npm 或 cnpm');
   const manager = new MaaVersionManager(resolve(cache), MaaVersionManager.registries[registry]);
-  if (version === 'auto') version = recommendedVersion;
+  if (version === 'auto') {
+    if (offline) {
+      const cached = cachedVersions(cache);
+      if (cached.length === 0) {
+        throw Error('离线自动选择没有可用的 MaaFW 6.x 缓存；请先联网运行 maafw-test setup，或用 --maa-version 指定版本');
+      }
+      version = cached[0];
+    } else {
+      await manager.init();
+      version = await latestVersion(manager);
+    }
+  }
   if (version === 'latest') {
     if (offline) throw Error('离线模式请指定明确版本或 auto');
     await manager.init();
-    version = (await manager.fetchLatest())?.version;
-    if (!version) throw Error('查询 MaaFW 最新版本失败');
+    version = await latestVersion(manager);
   }
   exactVersion(version);
   const folder = manager.versionFolder(version);
