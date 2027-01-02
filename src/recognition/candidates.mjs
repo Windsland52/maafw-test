@@ -9,13 +9,21 @@ export function unsupportedRecognition(recognition, lookup, options = {}, stack 
   }
   const { type, param } = recognition ?? {};
   if (!type) return 'unknown-recognition';
-  if (options.isolated && typeof param?.roi === 'string') return 'ROI 依赖节点 ' + param.roi + '，请使用场景回放';
+  if (options.isolated && typeof param?.roi === 'string' && !options.rois?.has(param.roi)) {
+    return 'ROI 依赖节点 ' + param.roi + '，请使用场景回放';
+  }
   if (type === 'Custom' && !options.hasCustom?.(param?.custom_recognition)) return 'custom-recognition';
   const parts = type === 'And' ? param?.all_of : type === 'Or' ? param?.any_of : undefined;
   if (Array.isArray(parts)) {
+    // And reaches the next part only after a hit. Its box is available on
+    // this image by node name or sub_name. Or alternatives have no such guarantee.
+    const rois = options.isolated && type === 'And' ? new Set(options.rois) : undefined;
+    const scope = rois ? { ...options, rois } : options;
     for (const part of parts) {
-      const reason = unsupportedRecognition(part?.recognition ?? part, lookup, options, stack);
+      const reason = unsupportedRecognition(part?.recognition ?? part, lookup, scope, stack);
       if (reason) return reason;
+      const name = typeof part === 'string' ? part : part?.sub_name;
+      if (name) rois?.add(name);
     }
   }
 }

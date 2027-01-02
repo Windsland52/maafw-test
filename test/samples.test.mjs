@@ -97,6 +97,28 @@ test('a swipe checks both endpoints and a real miss can pass', async t => {
   assert.equal(result.passed, true, JSON.stringify(result));
 });
 
+test('an And probe can reuse an earlier match on this image by node name or sub_name', async t => {
+  const { write, run } = fixture(t);
+  const and = (...all_of) => ({ recognition: 'And', all_of });
+  const probe = (node, hit = true) => ({ node, expect: { menu: { hit } } });
+  const checks = { named: probe('Named'), inline: probe('Inline'), reversed: probe('Reversed', false),
+    otherBranch: probe('OtherBranch', false), external: probe('B', false) };
+  write({ ...base, checks }, {
+    A: match, B: { ...match, roi: 'A' },
+    Named: and('A', 'B'),
+    Inline: and({ ...match, sub_name: 'icon' }, { ...match, roi: 'icon' }),
+    Reversed: and('B', 'A'),
+    OtherBranch: { recognition: 'Or', any_of: ['A', 'B'] },
+  });
+  const report = await run();
+  const results = Object.fromEntries(report.results.map(r => [r.check, r]));
+  for (const id of ['named', 'inline']) assert.equal(results[id].actual.hit, true, JSON.stringify(results[id]));
+  for (const id of ['reversed', 'otherBranch', 'external']) {
+    assert.equal(results[id].status, 'untestable');
+    assert.match(results[id].actual.error, /ROI/);
+  }
+});
+
 test('a named ROI cannot borrow another frame’s result, regardless of order or node filter', async t => {
   const { dir, write, run } = fixture(t);
   const parent = { node: 'A', expect: { home: { hit: true } } };
