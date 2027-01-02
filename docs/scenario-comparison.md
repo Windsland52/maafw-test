@@ -16,7 +16,7 @@ node src/cli.mjs compare --before before.json --after after.json --case wilderne
 
 `compare` 只返回对比结果：`--json` 输出下方结构，否则输出摘要。0 表示报告中的用例结果和可观察行为一致，1 表示存在变化（包括新增、删除、无法归因和可测性变化），2 表示文件不可读、报告无效、两份报告类型不一致或 `--case` 没有匹配项。`--case` 可重复指定，只保留这些用例的对比条目。`run` 的 `--case` 同样可重复；`run` 与 `compare` 任一指定名称不存在都会报错并返回 2，不会只执行或对比匹配到的子集。报告和摘要都可能含私有 OCR 文字，请本地保存。
 
-库调用使用纯函数 `compareScenarios(before, after, { cases } = {})`，从 `@windsland52/maafw-test/scenario` 或包根导出。`before` / `after` 可以是 `runScenario()` 返回的两份单条结果，也可以是两个 `run --json` 批量报告；两种类型不能混合。单条结果用 `id` 对齐（未设置 `id` 时两边都按单条匹配）。`cases` 为可选的用例 ID 列表。函数不读文件、不访问 MaaFW、不修改入参，适合 Stateplan 等调用方直接消费。
+库调用使用纯函数 `compareScenarios(before, after, { cases } = {})`，从 `@windsland52/maafw-test/scenario` 或包根导出。`before` / `after` 可以是 `runScenario()` 返回的两份单条结果，也可以是两个 `run --json` 批量报告；两种类型不能混合。单条结果用 `id` 对齐（未设置 `id` 时两边都按单条匹配）。`cases` 为可选的用例 ID 列表。函数不读文件、不访问 MaaFW、不修改入参，适合 MaaFW Flow 等调用方直接消费。
 
 ```js
 import { compareScenarios } from '@windsland52/maafw-test/scenario';
@@ -85,7 +85,7 @@ if (diff.changed) {
 
 只列实际有差异的维度。`nodes`、`operations`、`executions` 用 Myers 对齐后的 `hunks` 表示（`beforeIndex`、`afterIndex`、`removed`、`inserted`），不再另存一份 `added` / `removed`；`transitions` 另有 `modified` 描述同一流转的字段变化；`final` 是 `{ before, after }`；`recognition` 是场景声明的额外识别检查的 `added` / `removed` / `changed`；`result` 比较 `engineOk`、`rawStatus`、错误文本和结构化 `issues` 的增删；`availability` 比较 `unavailable` 与 `unsupportedActions`。插入一个节点不会把后续相同节点都报成变化，循环和重复按序列对齐结果处理。`coarse: true` 表示序列过长时的粗略对齐。各维度差异带自己的索引，不提供跨节点的全局“首个分歧”。
 
-不参与行为比较的数据：识别尝试 `attempts` 和 `attemptCount`（保留在场景报告中供调试和 Stateplan 使用）、识别框 `box`、识别分数、流转的 `matchingFrames` 上下文、任务/节点/动作内部数字 ID、时间与耗时、轮询截图次数、同一有效区域内的原始点击坐标、滑动时长和触点编号。`input_text`、按键、滚动量等非指针操作的参数仍比较。点击和滑动比较 `op`、顺序、次数及 `from` / `to` / `matched` / `moved` 与命中区域身份 `region`；`region` 是当前画面 `transitions` 的 0 起始下标，未命中为 `null`，区域不同即使通往同一画面也算行为变化。场景里显式写的识别断言（如 `expect.recognition.box`）仍由 `evaluateScenario` 精确核对，结果为测试状态或 issues 的差异。
+不参与行为比较的数据：识别尝试 `attempts` 和 `attemptCount`（保留在场景报告中供调试和 MaaFW Flow 使用）、识别框 `box`、识别分数、流转的 `matchingFrames` 上下文、任务/节点/动作内部数字 ID、时间与耗时、轮询截图次数、同一有效区域内的原始点击坐标、滑动时长和触点编号。`input_text`、按键、滚动量等非指针操作的参数仍比较。点击和滑动比较 `op`、顺序、次数及 `from` / `to` / `matched` / `moved` 与命中区域身份 `region`；`region` 是当前画面 `transitions` 的 0 起始下标，未命中为 `null`，区域不同即使通往同一画面也算行为变化。场景里显式写的识别断言（如 `expect.recognition.box`）仍由 `evaluateScenario` 精确核对，结果为测试状态或 issues 的差异。
 
 #### caveats
 
@@ -99,4 +99,4 @@ if (diff.changed) {
 
 存在任何 `caveat` 时，有差异的用例只判 `inconclusive`（`testability-change` 除外）；没有差异时仍为 `unchanged`，caveats 保留为提示。
 
-场景结果仍用 `schema: "maa-scenario-result/1"`，字段包括 `scenario`（运行开始时深拷贝保存的场景定义快照，之后修改调用方手里的 `scenario` 不会改写旧报告）、`options: { allowMissingResources }`、结构化 `issues`、操作命中的 `region` 和带 `attempts` 的原始执行记录。不再保存 `fingerprints`、`order`，对比器也不使用 `revision`；`revision` 仍为 Stateplan 等外部消费者保留。CLI 批报告带 `schema: "maa-scenario-run/1"` 与 `scope: { catalog, selected }`。`selected` 中每个用例都必须有结果、每个结果也必须属于 `selected`，否则报告视为损坏，比较直接报错（CLI 退出 2）；只有 `catalog` 中存在但 `selected` 未包含的用例才是 `notRun`。
+场景结果仍用 `schema: "maa-scenario-result/1"`，字段包括 `scenario`（运行开始时深拷贝保存的场景定义快照，之后修改调用方手里的 `scenario` 不会改写旧报告）、`options: { allowMissingResources }`、结构化 `issues`、操作命中的 `region` 和带 `attempts` 的原始执行记录。不再保存 `fingerprints`、`order`，对比器也不使用 `revision`；`revision` 仍为 MaaFW Flow 等外部消费者保留。CLI 批报告带 `schema: "maa-scenario-run/1"` 与 `scope: { catalog, selected }`。`selected` 中每个用例都必须有结果、每个结果也必须属于 `selected`，否则报告视为损坏，比较直接报错（CLI 退出 2）；只有 `catalog` 中存在但 `selected` 未包含的用例才是 `notRun`。

@@ -96,7 +96,7 @@ test('auto offline selects the newest cached MaaFW 6.x and never silently uses a
   await assert.rejects(prepareRuntime({ cache: legacyCache, offline: true }), /MaaFW 6\.x 缓存/);
 });
 
-test('standalone CLI scans, drafts and catches priority regressions without a Stateplan or a network', t => {
+test('standalone CLI scans, drafts and catches priority regressions without MaaFW Flow or a network', t => {
   const dir = scratch(t);
   const version = installedMaaVersion;
   const install = join(dir, 'install', version);

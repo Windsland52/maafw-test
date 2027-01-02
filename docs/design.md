@@ -31,7 +31,7 @@
 
 可以核对结束画面、执行节点的先后顺序以及禁止执行的节点。禁止项也覆盖 Agent 子任务。需要约束输入时，显式指定输入类型和顺序，空序列表示不允许任何输入。
 
-场景结果记录 `revision`（整个场景的原始哈希，供 Stateplan 等已有调用方校验）、`scenario`（入口处深拷贝保存的定义快照）和 `options.allowMissingResources`。`failures` 保留可读文案，`issues` 用稳定的结构化字段表达同一批失败，去掉随机点击坐标等噪声。指针操作记录命中区域编号 `region`（当前画面 `transitions` 的 0 起始下标，未命中为 `null`）；`attempts` 等原始执行证据保留在报告中，供调试和 Stateplan 使用。报告不再保存指纹或全局观察序号：比较时直接对快照做语义归一化比较，`revision` 不参与对比。
+场景结果记录 `revision`（整个场景的原始哈希，供 MaaFW Flow 等已有调用方校验）、`scenario`（入口处深拷贝保存的定义快照）和 `options.allowMissingResources`。`failures` 保留可读文案，`issues` 用稳定的结构化字段表达同一批失败，去掉随机点击坐标等噪声。指针操作记录命中区域编号 `region`（当前画面 `transitions` 的 0 起始下标，未命中为 `null`）；`attempts` 等原始执行证据保留在报告中，供调试和 MaaFW Flow 使用。报告不再保存指纹或全局观察序号：比较时直接对快照做语义归一化比较，`revision` 不参与对比。
 
 ## 结果如何比较
 
@@ -43,7 +43,7 @@
 
 `compareScenarios(before, after, { cases })` 位于 `src/comparison/`，只接收已经解析的报告对象。它不导入执行入口，不加载原生绑定，不读文件，不执行 MaaFW；CLI 的 `compare` 只负责读 JSON、输出和映射退出码，`run --baseline` 只把结果挂到本次报告，并在执行任何场景前校验基线是否为可比较的批量报告。
 
-原则是：执行器尽量完整地记录事实；对比器只比较稳定、有明确意义的行为；业务上是否合理交给 Stateplan 和审查者。因此：
+原则是：执行器尽量完整地记录事实；对比器只比较稳定、有明确意义的行为；业务上是否合理交给 MaaFW Flow 和审查者。因此：
 
 - **序列对齐，不做整份 JSON 深比较。** 节点、流转、动作、输入各用 Myers 差分成对齐块（`hunks`），插入一个中间节点只报一个插入，循环和重复按序列对齐结果处理；差异带各维度的改前/改后索引，不提供跨维度的“首次分歧”。报告不再维护全局观察序号或时间顺序，也不比较识别尝试：attempts 受超时轮询和机器速度影响，保留为执行证据但不参与判定。流转的 `matchingFrames` 上下文也不参与行为比较。对极长且几乎完全不同的序列设编辑数上限，退回前后缀保留的粗粒度块并标 `coarse`。
 - **比较实际效果，不比较噪声。** 指针输入比较类型、顺序、次数、`from` / `to` / `matched` / `moved` 与区域身份 `region`：同一区域内坐标、时长、触点变化不算行为变化；两个不同区域即使都通往同一画面，`region` 不同就是行为变化。识别框、分数、内部 task/node/action id、耗时、截图轮询次数不参与。`input_text`、按键、滚动等仍比较参数。当前格式要求点击/滑动记录带与 `matched` 一致的合法 `region`（命中时下标、未命中时 `null`，两种矛盾组合拒绝），缺失或非法是损坏报告，在 `loadReport` 读取时拒绝，避免一个缺失让整条操作序列退化为无区域比较；路径和 pid 只在失败/缺失文本中归一化后比较。
@@ -61,7 +61,7 @@
 
 按 MaaFramework 6 的事件协议维护。复用 maa-support-extension 使用的版本管理库 `@nekosu/maa-version-manager`，支持自动选择、指定版本和复用本地缓存。报告记录实际运行的版本。
 
-`maafw-test` 可以独立运行，无需业务计划。Stateplan 和 Bench 是调用方。需要自行判分的工具通过 `executePipeline` 获取执行记录，自己保管业务预期。使用远程设备时，宿主保存画面、转移规则和最终状态。
+`maafw-test` 可以独立运行，无需业务计划。MaaFW Flow 和 Bench 是调用方。需要自行判分的工具通过 `executePipeline` 获取执行记录，自己保管业务预期。使用远程设备时，宿主保存画面、转移规则和最终状态。
 
 `maafw-frames` 随本仓库维护，也可[单独安装](../packages/frames/README.md)。`src/` 存放设备实现，`types/` 存放对应的 TypeScript 声明。
 
